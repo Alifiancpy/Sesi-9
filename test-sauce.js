@@ -5,30 +5,38 @@ require("chromedriver");
 const LoginPage = require("../pages/LoginPage");
 const ProductsPage = require("../pages/ProductsPage");
 
-describe("Saucedemo Automation Test", function () {
+describe("Saucedemo Automation - Improve with Hooks", function () {
   let driver;
+  let loginPage;
+  let productsPage;
 
+  // 🔹 Jalan 1x sebelum semua test
   before(async function () {
     driver = await new Builder().forBrowser("chrome").build();
+    loginPage = new LoginPage(driver);
+    productsPage = new ProductsPage(driver);
+  });
+
+  // 🔹 Jalan sebelum setiap test
+  beforeEach(async function () {
     await driver.get("https://www.saucedemo.com/");
   });
 
-  after(async function () {
-    await driver.quit();
-  });
-
-  it("Login sukses dan sort produk A-Z", async function () {
-    const loginPage = new LoginPage(driver);
-    const productsPage = new ProductsPage(driver);
-
+  // 🔹 Test Case
+  it("Sukses login dan sort produk A-Z", async function () {
     await loginPage.login("standard_user", "secret_sauce");
 
-    const url = await driver.getCurrentUrl();
-    expect(url).to.include("inventory");
+    const currentUrl = await driver.getCurrentUrl();
+    expect(currentUrl).to.include("inventory");
 
     await productsPage.sortByNameAZ();
     const isSorted = await productsPage.verifySortedAZ();
 
     expect(isSorted).to.equal(true);
+  });
+
+  // 🔹 Jalan 1x setelah semua test
+  after(async function () {
+    await driver.quit();
   });
 });
